@@ -1,0 +1,15 @@
+import fs from 'node:fs';
+const old=JSON.parse(fs.readFileSync('config/batches/catalog-300-20261021.json'));
+const full=JSON.parse(fs.readFileSync('config/providers.json'));
+const ids=['pragmatic','1spin4win','ka_gaming','bgaming','rubyplay','3oaks','yggdrasil','nolimit_city','playtech','playngo'];
+const providers=ids.map(id=>{const p=old.providers.find(p=>p.id===id);const games=new Map();for(const g of [...p.games,...full.providers.find(p=>p.id===id).games])if(!games.has(g.id))games.set(g.id,g);return {...p,games:[...games.values()].slice(0,100)};});
+fs.writeFileSync('config/batches/catalog-100-20261022.json',JSON.stringify({runId:old.runId,providers},null,2)+'\n');
+let w=fs.readFileSync('.github/workflows/catalog-300.yml','utf8');
+w=w.replace('name: Capture bounded catalogue (10 or 25 per provider)','name: Capture up to 100 games per provider').replace("options: ['10', '25']","options: ['100']").replace("default: '25'","default: '100'");
+w=w.replace('      confirm_age_21:',`      providers:\n        description: Explicit JSON provider list; exclude failed providers\n        required: true\n        default: '${JSON.stringify(ids)}'\n      confirm_age_21:`);
+w=w.replace('provider: [pragmatic, 1spin4win, ka_gaming, bgaming, rubyplay, redtiger, 3oaks, yggdrasil, nolimit_city, playtech, amusnet, playngo]','provider: ${{ fromJSON(inputs.providers) }}');
+w=w.replaceAll('config/batches/catalog-300-20261021.json','config/batches/catalog-100-20261022.json');
+w=w.replace('PILOT_LIMIT: ${{ inputs.games_per_provider }}',"PILOT_LIMIT: ${{ matrix.provider == 'rubyplay' && '66' || '100' }}");
+w=w.replace('PILOT_LIMIT: ${{ inputs.games_per_provider }}',"PILOT_LIMIT: '100'\n      BATCH_PROVIDERS: ${{ inputs.providers }}");
+fs.writeFileSync('.github/workflows/catalog-100.yml',w);
+console.log(providers.map(p=>({provider:p.id,count:p.games.length})));

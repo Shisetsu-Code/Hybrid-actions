@@ -1,0 +1,3 @@
+Expand the existing async capture batch to 100 games for nine verified providers and all 66 configured RubyPlay games (966 identities), preserving existing game order, images and classifications. A separate manual GitHub-hosted workflow accepts an explicit provider list so failing providers can be omitted; Red Tiger and Amusnet are excluded by default. The engine pin, pacing and 120-minute runner limit are unchanged.
+
+Validation: static check and focused plan tests passed locally; full Node22/24 and mocked Chromium integration run in remote CI. Existing 10/25-game workflow remains available. Capture runners do not wait for GPT and do not perform gameplay actions.
